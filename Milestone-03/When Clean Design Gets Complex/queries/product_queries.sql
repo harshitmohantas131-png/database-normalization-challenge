@@ -1,45 +1,54 @@
--- PRODUCT QUERIES
--- These queries simulate common product requests in an application
+-- PRODUCT QUERIES (Updated for Normalized Schema)
 
--- Some of these queries will break after normalization.
--- Your job is to update them so they work with your improved schema.
-
+-- ==========================================
 -- Query 1
 -- Get all products
-
-SELECT * FROM products;
-
-
-
--- Query 2
--- Find products under a specific category
--- NOTE: This will break after normalization
+-- ==========================================
 
 SELECT *
-FROM products
-WHERE categories LIKE '%Electronics%';
+FROM Products;
 
 
+-- ==========================================
+-- Query 2
+-- Find products under a specific category
+-- ==========================================
 
+SELECT
+    p.product_name,
+    c.category_name
+FROM Products p
+JOIN ProductCategories pc
+    ON p.product_id = pc.product_id
+JOIN Categories c
+    ON pc.category_id = c.category_id
+WHERE c.category_name = 'Electronics';
+
+
+-- ==========================================
 -- Query 3
--- Find supplier details for a product
--- NOTE: supplier data currently lives inside products table
+-- Find supplier details for each product
+-- ==========================================
 
-SELECT product_name, supplier_name, supplier_phone
-FROM products;
+SELECT
+    p.product_name,
+    s.supplier_name,
+    s.supplier_phone
+FROM Products p
+JOIN Suppliers s
+    ON p.supplier_id = s.supplier_id;
 
 
-
+-- ==========================================
 -- Query 4
 -- Find products with low stock
+-- ==========================================
 
-SELECT product_name, stock_quantity
-FROM products
-WHERE stock_quantity < 10;
-
-
-
--- TODO FOR LEARNERS
--- After normalizing the schema:
--- 1. Rewrite these queries using JOINs
--- 2. Ensure the same information can still be retrieved
+SELECT
+    p.product_name,
+    i.stock_quantity,
+    i.warehouse_location
+FROM Products p
+JOIN Inventory i
+    ON p.product_id = i.product_id
+WHERE i.stock_quantity < 10;
